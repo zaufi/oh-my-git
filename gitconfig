@@ -127,7 +127,7 @@
     # -----------------
     #   Pushes the current branch to the `origin` remote (most likely the main one)
     #   and sets local tracking of it.
-    push-new-branch = !git push -u origin $(git symbolic-ref --short HEAD)
+    push-new-branch = push -u origin HEAD
     # -------------
     # `url-aliases`
     # -------------
