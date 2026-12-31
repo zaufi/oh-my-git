@@ -92,7 +92,7 @@ fi
 
 terminal_lines=${ tput lines; }
 terminal_lines=$(( terminal_lines - 1 ))
-branch_count=$(( branch_count + 5 ))
+branch_count=$(( branch_count + 4 ))
 selector_height=$(( branch_count < terminal_lines ? branch_count : terminal_lines ))
 
 printf '%s\n' "${branch_lines[@]}" \
@@ -100,5 +100,6 @@ printf '%s\n' "${branch_lines[@]}" \
       --ansi \
       --border rounded \
       --height "$selector_height" \
+      --min-height 0 \
       --prompt '🔎〉' \
   | sed 's/[[:space:]].*//'

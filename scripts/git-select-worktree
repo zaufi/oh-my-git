@@ -272,6 +272,7 @@ selector_output=${
           --ansi \
           --border rounded \
           --height "${selector_height}" \
+          --min-height 0 \
           --delimiter $'\t' \
           --header-lines 1 \
           --prompt "${selector_prompt}" \

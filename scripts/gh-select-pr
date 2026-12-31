@@ -194,5 +194,5 @@ gh pr list "$@" --json number,title,headRefName,author,updatedAt --template '
         ' \
       --preview-window up:50%:wrap \
       --delimiter ' ' \
-      --bind 'ctrl-n:preview-down,ctrl-m:preview-up' \
+      --bind 'ctrl-n:preview-down,ctrl-p:preview-up' \
   | sed -E 's/^#([0-9]+).*/\1/'
