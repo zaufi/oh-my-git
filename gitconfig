@@ -54,6 +54,8 @@
     rbsi = rebase -S -i
     # `reset-hard`
     rh = reset --hard
+    # `reword` a commit
+    rw = history reword
     # `staged-diff`
     sdi = diff --staged
     sub = submodule
