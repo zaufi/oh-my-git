@@ -378,6 +378,10 @@
 [rerere]
     enabled = true
 
+[selectWorktree]
+    # Used by `git select-worktree`; uncomment to override the default shown
+    # pathView = relative
+
 [ssh]
     variant = ssh
 

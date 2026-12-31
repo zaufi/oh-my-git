@@ -18,20 +18,24 @@ print_help() {
 git-select-worktree [-m|--multi] [-r|--relative] [-a|--absolute] [--prompt <text>] [-h|--help]
 
 Show worktrees in `sk` (skim) and print the selected worktree directory to stdout.
-Displayed paths are relative to the current directory by default; stdout paths are always absolute.
+Displayed paths are relative to the current directory or absolute; stdout paths are always absolute.
 This is convenient for shell aliases such as:
 
   alias cdwt='cd $(git select-worktree)'
 
 Options:
   -m, --multi      Enable multi-select mode in `sk` (skim).
-  -r, --relative   Initially show paths relative to the current directory (default).
+  -r, --relative   Initially show paths relative to the current directory.
   -a, --absolute   Initially show absolute paths.
+                   Both `-r` and `-a` override `selectWorktree.pathView`.
   --prompt <text>  Set the `sk` prompt text.
   -h, --help       Show this help text and exit.
 
 Hotkeys:
   Ctrl+T           Toggle absolute/relative paths. This clears multi-select marks.
+
+Configuration:
+  selectWorktree.pathView  Initial path view: `relative` (default) or `absolute`.
 
 Colors (any Git color value, e.g. `"#e0a040" "" italic`):
   color.selectWorktree.header    Header line (default: bold green).
@@ -207,7 +211,7 @@ format_worktrees() {
 
 declare -a skim_options=()
 declare -i multi_select=0
-declare initial_view=relative
+declare initial_view=
 declare selector_prompt=
 declare parsed_options=
 
@@ -251,6 +255,15 @@ if (( ${#} > 0 )); then
     printf 'git-select-worktree: unexpected argument: %s\n' "${1}" >&2
     print_help >&2
     exit 2
+fi
+
+if [[ -z ${initial_view} ]]; then
+    initial_view=${ git config --default relative --get selectWorktree.pathView; }
+    if [[ ${initial_view} != relative && ${initial_view} != absolute ]]; then
+        printf 'git-select-worktree: invalid selectWorktree.pathView value: %s (expected relative or absolute)\n' \
+            "${initial_view}" >&2
+        exit 2
+    fi
 fi
 
 if [[ -z ${selector_prompt} ]]; then

@@ -89,8 +89,9 @@ command behind the corresponding alias.
 - `wtb`: shorter alias for `worktree-branch`.
 - `select-worktree`: interactively choose a worktree and print its directory to stdout. It colors
   each branch by clean/dirty status. Pass `-m` to enable multi-select in `sk`, `-r` or `-a` to
-  initially show relative (default) or absolute paths, or `--prompt <text>` to set the `sk` prompt.
-  Press `Ctrl+T` to toggle absolute/relative paths.
+  initially show relative or absolute paths (overriding the `selectWorktree.pathView` Git config
+  key), or `--prompt <text>` to set the `sk` prompt. Press `Ctrl+T` to toggle absolute/relative
+  paths.
 - `wtdir`: shorter legacy alias for `select-worktree`.
 - `prune-branches`: delete local branches whose upstream is gone after pruning `origin`.
 - `prb`: shorter alias for `prune-branches`.
@@ -117,11 +118,12 @@ All helper scripts require Bash 5.3 or newer.
   to stdout, and support forwarding branch-selection flags to `git branch` after `--`. It can keep
   or hide worktree branches, the current branch, and symbolic `*/HEAD` refs via its own options.
 - `git-select-worktree`: display worktrees in `sk` (skim), coloring branches by clean/dirty status,
-  with paths relative to the current directory (missing worktrees are struck through), and print the
+  with relative or absolute paths (missing worktrees are struck through), and print the
   selected absolute worktree directory or directories to stdout. Pass `-m` to enable multi-select,
   `-r`/`--relative` or `-a`/`--absolute` to choose the initial path view, or `--prompt <text>` to
   set the `sk` prompt. Press `Ctrl+T` to toggle absolute/relative paths; this clears multi-select
-  marks. Colors can be customized via
+  marks. Set the `selectWorktree.pathView` Git config key to `relative` (default) or `absolute` to
+  change the default path view. Colors can be customized via
   `color.selectWorktree.{header,path,clean,dirty,detached,absent}` Git config keys.
 - `git-worktree-checkout`: add existing branches as sibling worktrees and initialize submodules
   when needed. Pass `--all` or `-a` to check out every local branch not checked out yet.
