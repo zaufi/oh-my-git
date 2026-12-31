@@ -116,9 +116,10 @@ All helper scripts require Bash 5.3 or newer.
   to stdout, and support forwarding branch-selection flags to `git branch` after `--`. It can keep
   or hide worktree branches, the current branch, and symbolic `*/HEAD` refs via its own options.
 - `git-select-worktree`: display worktrees in `sk` (skim), coloring branches by clean/dirty status,
-  and print the selected worktree directory or directories to stdout. Pass `-m` to enable
-  multi-select, or `--prompt <text>` to set the `sk` prompt. Colors can be customized via
-  `color.selectWorktree.{header,path,clean,dirty,detached}` Git config keys.
+  with paths relative to the current directory (missing worktrees are struck through), and print the
+  selected absolute worktree directory or directories to stdout. Pass `-m` to enable multi-select,
+  or `--prompt <text>` to set the `sk` prompt. Colors can be customized via
+  `color.selectWorktree.{header,path,clean,dirty,detached,absent}` Git config keys.
 - `git-worktree-checkout`: add existing branches as sibling worktrees and initialize submodules
   when needed. Pass `--all` or `-a` to check out every local branch not checked out yet.
 - `gh-select-pr`: display open GitHub pull requests in `sk` (skim), preview the selected PR body,

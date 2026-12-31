@@ -306,6 +306,7 @@
     # clean = green
     # dirty = yellow
     # detached = red
+    # absent = red strike
 
 [color "status"]
     # header = "" ""

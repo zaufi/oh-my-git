@@ -18,6 +18,7 @@ print_help() {
 git-select-worktree [-m|--multi] [--prompt <text>] [-h|--help]
 
 Show worktrees in `sk` (skim) and print the selected worktree directory to stdout.
+Displayed paths are relative to the current directory; stdout paths are absolute.
 This is convenient for shell aliases such as:
 
   alias cdwt='cd $(git select-worktree)'
@@ -32,7 +33,8 @@ Colors (any Git color value, e.g. `"#e0a040" "" italic`):
   color.selectWorktree.path      Worktree path (default: cyan).
   color.selectWorktree.clean     Branch of a clean worktree (default: green).
   color.selectWorktree.dirty     Branch of a dirty worktree (default: yellow).
-  color.selectWorktree.detached  Detached HEAD (default: red).
+  color.selectWorktree.detached  Detached HEAD, or branch of a missing worktree (default: red).
+  color.selectWorktree.absent    Path of a missing worktree (default: red strike).
 EOF
 }
 
@@ -64,7 +66,9 @@ append_worktree() {
     local -n branch_colors_ref=${8}
     local -n max_path_length_ref=${9}
     local -n max_branch_length_ref=${10}
+    local -n display_paths_ref=${11}
     local branch_color=
+    local display_path=
 
     if [[ -z ${path} ]]; then
         return
@@ -74,7 +78,7 @@ append_worktree() {
         branch=-
     fi
 
-    if [[ ${branch} == detached ]]; then
+    if [[ ${branch} == detached || ! -d ${path} ]]; then
         branch_color=${detached_color}
     elif [[ -n ${ git -C "${path}" status --porcelain; } ]]; then
         branch_color=${dirty_color}
@@ -82,12 +86,16 @@ append_worktree() {
         branch_color=${clean_color}
     fi
 
+    # NOTE `-m`: a stale worktree may have its parent directory missing.
+    display_path=${ realpath -m --relative-to="${PWD}" -- "${path}"; }
+
     paths_ref+=("${path}")
+    display_paths_ref+=("${display_path}")
     branches_ref+=("${branch}")
     branch_colors_ref+=("${branch_color}")
 
-    if (( ${#path} > max_path_length_ref )); then
-        max_path_length_ref=${#path}
+    if (( ${#display_path} > max_path_length_ref )); then
+        max_path_length_ref=${#display_path}
     fi
 
     if (( ${#branch} > max_branch_length_ref )); then
@@ -102,11 +110,13 @@ format_worktrees() {
     declare -r reset=$'\033[0m'
     declare -ri branch_header_width=6
     declare branch=
+    declare color=
     declare index=
     declare line=
     declare path=
     declare -a branches=()
     declare -a paths=()
+    declare -a display_paths=()
     declare -a branch_colors=()
     declare -i max_branch_length=${branch_header_width}
     declare -i max_path_length=${path_header_width}
@@ -123,7 +133,8 @@ format_worktrees() {
                 branches \
                 branch_colors \
                 max_path_length \
-                max_branch_length
+                max_branch_length \
+                display_paths
             path=
             branch=
             continue
@@ -153,17 +164,24 @@ format_worktrees() {
         branches \
         branch_colors \
         max_path_length \
-        max_branch_length
+        max_branch_length \
+        display_paths
 
     printf '\t%s%s  %s%s\n' \
         "${header_color}" "${| pad_right_by_width "${branch_header}" "${branch_header_width}" "${max_branch_length}"; }" \
         "${| pad_right_by_width "${path_header}" "${path_header_width}" "${max_path_length}"; }" "${reset}"
 
     for index in "${!paths[@]}"; do
-        printf '%s\t%s%s%s  %s%s%s\n' \
+        color=${path_color}
+        if [[ ! -d ${paths[${index}]} ]]; then
+            color=${absent_color}
+        fi
+
+        # NOTE Pad the path after the color reset, so strikethrough doesn't cover the padding.
+        printf '%s\t%s%s%s  %s\n' \
             "${paths[${index}]}" \
             "${branch_colors[${index}]}" "${| pad_right "${branches[${index}]}" "${max_branch_length}"; }" "${reset}" \
-            "${path_color}" "${| pad_right "${paths[${index}]}" "${max_path_length}"; }" "${reset}"
+            "${| pad_right_by_width "${color}${display_paths[${index}]}${reset}" "${#display_paths[${index}]}" "${max_path_length}"; }"
     done
 }
 
@@ -219,6 +237,7 @@ declare path_color=
 declare clean_color=
 declare dirty_color=
 declare detached_color=
+declare absent_color=
 
 # NOTE Read colors here, not in `format_worktrees`, so an invalid value aborts the script.
 header_color=${ git config --get-color color.selectWorktree.header 'bold green'; }
@@ -226,6 +245,7 @@ path_color=${ git config --get-color color.selectWorktree.path cyan; }
 clean_color=${ git config --get-color color.selectWorktree.clean green; }
 dirty_color=${ git config --get-color color.selectWorktree.dirty yellow; }
 detached_color=${ git config --get-color color.selectWorktree.detached red; }
+absent_color=${ git config --get-color color.selectWorktree.absent 'red strike'; }
 
 declare -i terminal_lines
 declare -i worktree_count
